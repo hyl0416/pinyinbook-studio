@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PinyinBook Studio — Add Pinyin Above Chinese Text, EPUB Books & Printable A4 Worksheets Locally</title>
+  <meta name="description" content="100% local in-browser Chinese to Pinyin Ruby converter. Drop any Chinese .epub book, .txt file, or paste full articles (no 30-character Microsoft Word limit!) to export Kindle/Apple Books Ruby EPUB3 and printable tone-colored A4 classroom PDF worksheets." />
+  <meta name="keywords" content="add pinyin above chinese text, chinese epub to pinyin ruby kindle, printable chinese pinyin worksheet generator pdf, bypass microsoft word phonetic guide 30 character limit, pleco tone color chinese reader, hsk graded reader generator" />
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --border: #e5e0d8;
+      --crimson: #9f1239;
+      --crimson-dark: #881337;
+      --crimson-soft: #fff1f2;
+      --gold: #b45309;
+      --t1: #dc2626;
+      --t2: #d97706;
+      --t3: #059669;
+      --t4: #2563eb;
+      --t0: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .topbar {
+      background: #231815;
+      color: #fafaf9;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #9f1239;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.18rem;
+    }
+    .pill {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.91rem;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(159, 18, 57, 0.25);
+    }
+    .btn-primary:hover { background: var(--crimson-dark); }
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.28);
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: #fafaf9; border-color: #a8a29e; }
+    .btn-ghost-dark {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 7px 13px;
+      font-size: 0.84rem;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 6px 24px rgba(28, 25, 23, 0.04);
+      margin-bottom: 20px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .hero h1 {
+      margin: 6px 0 10px;
+      font-size: 1.82rem;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+    .hero p.lead {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.99rem;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      background: var(--crimson-soft);
+      color: var(--crimson-dark);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .paste-box {
+      width: 100%;
+      min-height: 132px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 0.98rem;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    .dropzone {
+      border: 2.5px dashed #e11d48;
+      background: #fff8f9;
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+    .dropzone.dragover, .dropzone:hover {
+      background: #ffeef1;
+      border-color: var(--crimson);
+    }
+    .dropzone h3 { margin: 8px 0 6px; font-size: 1.12rem; color: #881337; }
+    .dropzone p { margin: 0 0 14px; font-size: 0.87rem; color: #9f1239; }
+
+    /* Controls Card */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .export-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Preview & Printable A4 Worksheet Sheet */
+    .sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(28, 25, 23, 0.05);
+      overflow: hidden;
+    }
+    .sheet-header {
+      padding: 24px 32px 18px;
+      border-bottom: 2px solid #1c1917;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #fcfbf9;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+    .sheet-sub {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .tone-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .tl-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f5f5f4;
+    }
+    .worksheet-blanks {
+      display: none;
+      width: 100%;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px dashed #d6d3d1;
+      font-size: 0.9rem;
+      color: #44403c;
+      justify-content: space-between;
+    }
+    .worksheet-blanks.show { display: flex; }
+
+    .reader-body {
+      padding: 28px 36px 36px;
+    }
+    .chapter-heading {
+      font-size: 1.32rem;
+      font-weight: 800;
+      margin: 26px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e7e5e4;
+      color: #881337;
+      page-break-after: avoid;
+    }
+    .chapter-heading:first-child { margin-top: 0; }
+    .ruby-para {
+      margin: 0 0 20px;
+      line-height: 2.55;
+      text-align: left;
+      word-break: break-word;
+    }
+    ruby.zh-ruby {
+      ruby-align: center;
+      margin: 0 2px;
+      break-inside: avoid;
+    }
+    ruby.zh-ruby rt {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.56em;
+      font-weight: 600;
+      color: #57534e;
+      letter-spacing: 0.01em;
+    }
+    /* Character Grid (TianZiGe Classroom Worksheet Style) */
+    .grid-mode .ruby-para {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 6px;
+      line-height: 1.3;
+    }
+    .char-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      width: 58px;
+      border: 1px solid #d6d3d1;
+      border-radius: 6px;
+      background: #fff;
+      overflow: hidden;
+      break-inside: avoid;
+    }
+    .char-box .py-cell {
+      width: 100%;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 2px;
+      border-bottom: 1px dashed #e7e5e4;
+      background: #fafaf9;
+      min-height: 22px;
+    }
+    .char-box .hz-cell {
+      width: 100%;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", Georgia, serif;
+      background-image:
+        linear-gradient(to right, transparent 49%, #f5f5f4 49%, #f5f5f4 51%, transparent 51%),
+        linear-gradient(to bottom, transparent 49%, #f5f5f4 49%, #f5f5f4 51%, transparent 51%);
+    }
+
+    /* Pleco Tone Coloring */
+    .tone-color .t1, .tone-color ruby.t1 rt { color: var(--t1) !important; }
+    .tone-color .t2, .tone-color ruby.t2 rt { color: var(--t2) !important; }
+    .tone-color .t3, .tone-color ruby.t3 rt { color: var(--t3) !important; }
+    .tone-color .t4, .tone-color ruby.t4 rt { color: var(--t4) !important; }
+    .tone-color .t0, .tone-color ruby.t0 rt { color: var(--t0) !important; }
+
+    .paywall-banner {
+      background: linear-gradient(135deg, #fff1f2, #fef3c7);
+      border-top: 2px dashed #d97706;
+      padding: 26px 24px;
+      text-align: center;
+    }
+    .paywall-banner h3 { margin: 0 0 6px; color: #881337; font-size: 1.2rem; }
+    .paywall-banner p { margin: 0 auto 14px; max-width: 660px; color: #78350f; font-size: 0.94rem; }
+
+    .info-grid {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .info-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .info-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .info-card p, .info-card li { color: var(--muted); font-size: 0.9rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      max-width: 495px;
+      width: 100%;
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .modal ul { padding-left: 20px; color: #334155; font-size: 0.92rem; margin: 10px 0 18px; }
+    .modal ul li { margin-bottom: 6px; }
+    .key-row { display: flex; gap: 8px; margin-top: 12px; }
+    .key-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.9rem;
+    }
+    .status-msg { margin-top: 10px; font-size: 0.86rem; font-weight: 700; }
+
+    @media print {
+      body { background: #fff; }
+      .no-print, .topbar, .hero, .controls-card, .paywall-banner, .info-grid, .guides-footer, .modal-backdrop {
+        display: none !important;
+      }
+      .container { max-width: 100%; padding: 0; margin: 0; }
+      .sheet { border: none; box-shadow: none; border-radius: 0; }
+      .reader-body { padding: 14px 8px; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span>📚 PinyinBook Studio</span>
+      <span class="pill">100% Local Browser · Context-Aware Polyphone Pinyin</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="proBadge" class="pill" style="display:none;background:#fef3c7;color:#92400e;border-color:#f59e0b;">★ PRO UNLOCKED</span>
+      <button class="btn btn-ghost-dark" id="topUnlockBtn">🔑 Enter License Key / Unlock Pro ($11.99)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero no-print">
+      <div class="hero-grid">
+        <div>
+          <div class="badge-row">
+            <span class="tag">⚡ No 30-Char MS Word Limit</span>
+            <span class="tag">📖 Kindle / Apple Books EPUB3</span>
+            <span class="tag">🖨️ A4 Classroom Grid Worksheets</span>
+          </div>
+          <h1>Add Accurate Pinyin Above Full Chinese Books & Articles in 1 Click.</h1>
+          <p class="lead">
+            Paste any Chinese lesson below—or drop an entire Chinese <code>.epub</code> novel or <code>.txt</code> story on the right. Automatically resolves multi-pronunciation characters (<code>银行 yín háng</code> vs <code>行走 xíng zǒu</code>) and exports Kindle/iPad <code>&lt;ruby&gt;</code> EPUB3 + printable A4 PDF handouts locally!
+          </p>
+          <textarea id="pasteInput" class="paste-box" placeholder="Paste Chinese text, HSK stories, lyrics, or classroom passages here..."></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="convertTextBtn">✨ Annotate Pasted Text</button>
+            <button class="btn btn-outline" id="loadSampleBtn">📖 Load Bilingual Folk Tale Sample</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div style="font-size:2.4rem;">📕 ➡️ 拼音</div>
+          <h3>Drop Any Chinese <code>.epub</code> or <code>.txt</code> Book Here</h3>
+          <p>Preserves multi-chapter book structure & builds a ready-to-read Ruby EPUB 3.0 file locally</p>
+          <span class="btn btn-primary" style="pointer-events:none;">Select .EPUB or .TXT File</span>
+          <input type="file" id="fileInput" accept=".epub,.txt,application/epub+zip,text/plain" style="display:none" />
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-card no-print">
+      <div class="controls-grid">
+        <div class="field">
+          <label>Book / Worksheet Title</label>
+          <input type="text" id="docTitleInput" value="小马过河 · The Little Horse Crosses the River (HSK Graded Reader)" />
+        </div>
+        <div class="field">
+          <label>Layout & Classroom Style</label>
+          <select id="layoutModeSelect">
+            <option value="reading">📖 E-Book Ruby Above Characters (Clean Reading)</option>
+            <option value="grid">📝 Classroom Character Grid (田字格 Worksheet)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tone Display & Pleco Colors</label>
+          <select id="toneStyleSelect">
+            <option value="marks-color">🎨 Tone Marks + Pleco Tone Colors (1st–4th)</option>
+            <option value="marks-mono">✒️ Classic Monochrome Tone Marks (zhōng wén)</option>
+            <option value="num-mono">🔢 Tone Numbers (zhong1 wen2)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Character Font Size</label>
+          <select id="fontSizeSelect">
+            <option value="1.35rem">Medium (22px — Standard Handout)</option>
+            <option value="1.65rem" selected>Large (26px — Easy Kids / Tablet Reading)</option>
+            <option value="2.05rem">Extra Large (33px — Early Readers)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="export-bar">
+        <div style="font-size:0.88rem;color:var(--muted);" id="statsText">
+          Ready.
+        </div>
+        <div class="export-btns">
+          <button class="btn btn-outline" id="freePdfBtn">🖨️ Print Free Sample A4 PDF</button>
+          <button class="btn btn-outline" id="freeEpubBtn">📥 Download Sample Ruby .EPUB</button>
+          <button class="btn btn-gold" id="proEpubBtn">🔓 Export Full Whole-Book .EPUB ($11.99)</button>
+          <button class="btn btn-gold" id="proPdfBtn">🖨️ Print Full Multi-Page Worksheet PDF</button>
+          <button class="btn btn-outline" id="proCsvBtn">📊 Vocab Flashcard CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet" id="sheetContainer">
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="sheetTitleDisplay">小马过河 · The Little Horse Crosses the River</h2>
+          <p class="sheet-sub" id="sheetSubDisplay">Context-Aware Mandarin Pinyin Edition · Generated Locally by PinyinBook Studio</p>
+        </div>
+        <div class="tone-legend" id="toneLegend">
+          <span class="tl-dot" style="color:var(--t1)">● 1st mā</span>
+          <span class="tl-dot" style="color:var(--t2)">● 2nd má</span>
+          <span class="tl-dot" style="color:var(--t3)">● 3rd mǎ</span>
+          <span class="tl-dot" style="color:var(--t4)">● 4th mà</span>
+          <span class="tl-dot" style="color:var(--t0)">● Neutral ma</span>
+        </div>
+        <div class="worksheet-blanks" id="worksheetBlanks">
+          <span>Student Name (姓名): ____________________</span>
+          <span>Class (班级): ____________</span>
+          <span>Date (日期): ____________</span>
+        </div>
+      </div>
+
+      <div class="reader-body tone-color" id="readerBody"></div>
+
+      <div class="paywall-banner no-print" id="paywallBanner" style="display:none;">
+        <h3 id="paywallTitle">Free Preview Cap Reached (Showing First 500 Characters)</h3>
+        <p>
+          Unlock <strong>unlimited whole-book Chinese <code>.epub</code> conversion</strong> (100,000+ characters & multi-chapter novels for Kindle, Apple Books & Kobo), <strong>full multi-page A4 classroom PDF worksheets</strong>, and <strong>Anki/Pleco CSV vocabulary lists</strong> with a one-time $11.99 license key!
+        </p>
+        <button class="btn btn-gold" id="bannerUnlockBtn">🔓 Unlock Unlimited Books & Worksheets — $11.99 One-Time</button>
+      </div>
+    </section>
+
+    <section class="info-grid no-print">
+      <div class="info-card">
+        <h3>👩‍🏫 Goodbye, MS Word 30-Character Limit</h3>
+        <p>
+          Microsoft Word's built-in Phonetic Guide forces Chinese teachers to highlight 30 characters at a time. PinyinBook Studio annotates 50,000+ characters at once with context-aware polyphone disambiguation and prints straight to A4 PDF or <code>田字格</code> grids.
+        </p>
+      </div>
+      <div class="info-card">
+        <h3>📱 Send Straight to Kindle, iPad & Kobo</h3>
+        <p>
+          Drop any DRM-free Chinese <code>.epub</code> book and download a valid <strong>EPUB 3.0</strong> file with native HTML5 <code>&lt;ruby&gt;</code> Pinyin tags. Works seamlessly with Amazon <em>Send to Kindle</em>, Apple Books, Kobo, and KOReader.
+        </p>
+      </div>
+      <div class="info-card">
+        <h3>🔒 100% Private & Offline-Capable</h3>
+        <p>
+          All segmentation, Pinyin conversion, and EPUB packaging run locally inside your browser. Zero server uploads, zero per-page token fees, and zero monthly subscriptions.
+        </p>
+      </div>
+    </section>
+
+    <footer class="guides-footer no-print" style="margin-top:28px;padding-top:18px;border-top:1px solid #e5e0d8;font-size:0.84rem;color:#57534e;text-align:center;">
+      <strong>Guides for Teachers & Mandarin Learners:</strong>
+      <a href="./add-pinyin-above-chinese-text-pdf-word-alternative.html" style="color:#9f1239;text-decoration:none;font-weight:600;">MS Word Phonetic Guide Alternative</a> ·
+      <a href="./convert-chinese-epub-to-pinyin-ruby-kindle-apple-books.html" style="color:#9f1239;text-decoration:none;font-weight:600;">Chinese EPUB to Kindle Ruby Pinyin</a> ·
+      <a href="./chinese-teacher-pinyin-worksheet-generator-a4-pdf.html" style="color:#9f1239;text-decoration:none;font-weight:600;">Printable A4 Pinyin Worksheet Maker</a> ·
+      <a href="./tone-colored-chinese-reader-pleco-style-pdf-epub.html" style="color:#9f1239;text-decoration:none;font-weight:600;">Tone-Colored Pleco Style Reader</a> ·
+      <a href="./hsk-graded-reader-custom-pinyin-converter.html" style="color:#9f1239;text-decoration:none;font-weight:600;">Custom HSK Graded Reader Builder</a>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop no-print" id="unlockModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>🔓 Unlock PinyinBook Studio Pro</h2>
+        <button class="btn btn-outline" style="padding:4px 10px;" id="closeModalBtn">✕</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.92rem;margin:6px 0 10px;">
+        One-time payment of <strong>$11.99 USD</strong> (PayPal & Card via Gumroad). Own forever—zero monthly subscription!
+      </p>
+      <ul>
+        <li>✅ Convert <strong>entire multi-chapter Chinese <code>.epub</code> novels & textbooks</strong> (no 500-character preview cap)</li>
+        <li>✅ Print <strong>unlimited multi-page A4 Ruby & <code>田字格</code> Character Grid PDF handouts</strong></li>
+        <li>✅ Export <strong>Anki / Pleco Character + Pinyin CSV vocabulary decks</strong></li>
+        <li>✅ Includes <strong>100% Offline Desktop Edition ZIP</strong> for Mac / Windows / Linux</li>
+      </ul>
+      <a href="https://ylmsdg.gumroad.com/l/pinyin-epub-worksheet-pro" target="_blank" rel="noopener" class="btn btn-gold" style="width:100%;justify-content:center;padding:12px;">
+        💳 Get Instant License Key on Gumroad ($11.99) ↗
+      </a>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+        <label style="font-size:0.82rem;font-weight:700;color:var(--muted);">PASTE YOUR GUMROAD LICENSE KEY:</label>
+        <div class="key-row">
+          <input type="text" id="licenseKeyInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
+          <button class="btn btn-primary" id="verifyKeyBtn">Activate</button>
+        </div>
+        <div class="status-msg" id="licenseStatusMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="jszip.min.js"></script>
+  <script src="pinyin-pro.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
