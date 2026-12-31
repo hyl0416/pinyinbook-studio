@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hyl0416.github.io/pinyinbook-studio/sitemap.xml
